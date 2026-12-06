@@ -463,3 +463,111 @@ main {
     animation: none !important;
   }
 }
+
+/* ---------- wallet picker ---------- */
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.err-ground {
+  color: #ff9d8f;
+  font-size: 0.9375rem;
+}
+
+.wallet-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: var(--ground-2);
+  border: 1.5px solid var(--ground-line);
+  border-radius: 14px;
+  font-weight: 600;
+}
+.wallet-chip img {
+  border-radius: 6px;
+}
+.wallet-chip .link-btn {
+  margin-left: auto;
+  color: var(--muted-ground);
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(4, 14, 10, 0.7);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 28px;
+  display: grid;
+  gap: 14px;
+}
+.sheet h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.wallet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.wallet-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 0 16px;
+  background: #fff;
+  border: 1.5px solid var(--paper-line);
+  border-radius: 14px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wallet-list button:hover {
+  border-color: var(--ink);
+}
+.wallet-list img {
+  border-radius: 8px;
+}
+
+.sheet-empty {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+@media (min-width: 640px) {
+  .sheet-backdrop {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 20px;
+  }
+}

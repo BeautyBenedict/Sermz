@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PayPanel } from "@/components/PayPanel";
 import { getUsdcNgn } from "@/lib/coingecko";
 import {
   fmtNgn,
@@ -84,12 +85,7 @@ export default async function PayPage({
           </p>
         </div>
 
-        <div className="pay-block">
-          <button type="button" className="btn btn-primary" disabled>
-            Connect wallet to pay
-          </button>
-          <p>Wallet payments are not live yet. They arrive in the next update.</p>
-        </div>
+        <PayPanel />
       </div>
     </main>
   );
