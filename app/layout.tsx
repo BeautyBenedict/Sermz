@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Sermz",
   description:
-    "Solana payment links priced in NGN. Pay with any token, merchants settle in USDC.",
+    "Price in naira. Get paid in USDC. Payment links where customers pay with any Solana token.",
 };
 
 export default function RootLayout({
@@ -14,7 +18,23 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <header className="site-header">
+          <Link href="/" className="brand">
+            sermz
+          </Link>
+          <nav>
+            <Link href="/create" className="nav-link">
+              Create a link
+            </Link>
+          </nav>
+        </header>
+        {children}
+        <footer className="site-footer">
+          <span>Market data from CoinGecko API.</span>
+          <span>Hackathon build in progress.</span>
+        </footer>
+      </body>
     </html>
   );
 }

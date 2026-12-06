@@ -1,41 +1,67 @@
+import Link from "next/link";
+import { RateCalculator } from "@/components/RateCalculator";
 import { getUsdcNgn } from "@/lib/coingecko";
+import { fmtNgn } from "@/lib/quote";
 
 export const dynamic = "force-dynamic";
 
-async function loadRate(): Promise<{ rate?: number; error?: string }> {
+async function loadRate(): Promise<number | undefined> {
   try {
-    return { rate: await getUsdcNgn() };
-  } catch (err) {
-    return { error: err instanceof Error ? err.message : "Unknown error" };
+    return await getUsdcNgn();
+  } catch {
+    return undefined;
   }
 }
 
 export default async function Home() {
-  const { rate, error } = await loadRate();
+  const rate = await loadRate();
 
   return (
-    <main className="wrap">
-      <h1>Sermz</h1>
-      <p className="lede">
-        Solana payment links priced in naira. Customers pay with any token,
-        merchants settle in USDC.
-      </p>
-
-      <section className="card">
-        <h2>Live NGN rate</h2>
-        {rate !== undefined ? (
-          <p className="rate">
-            1 USDC = ₦{rate.toLocaleString("en-NG", { maximumFractionDigits: 2 })}
+    <main>
+      <section className="hero">
+        <div>
+          <h1>Price in naira. Get paid in USDC.</h1>
+          <p className="lede">
+            Send one link. Your customer pays with any Solana token they hold.
+            You receive USDC.
           </p>
-        ) : (
-          <p className="err">Rate unavailable: {error}</p>
-        )}
-        <p className="muted">
-          Market rate from CoinGecko API, not the official CBN rate.
-        </p>
+          <Link href="/create" className="btn btn-primary">
+            Create a payment link
+          </Link>
+          <p className="rate-line">
+            {rate
+              ? `Today's rate: ${fmtNgn(rate)} per USDC, from CoinGecko API.`
+              : "Live rate temporarily unavailable."}
+          </p>
+        </div>
+
+        <RateCalculator rate={rate} />
       </section>
 
-      <footer className="muted">Data provided by CoinGecko API.</footer>
+      <section className="section">
+        <h2>How a payment works</h2>
+        <ol className="steps">
+          <li>
+            <strong>You set the price in naira</strong>
+            <p>Enter the amount and your Solana wallet. You get a link to share on WhatsApp or anywhere else.</p>
+          </li>
+          <li>
+            <strong>Your customer picks a token</strong>
+            <p>They connect a wallet and see which of their tokens can cover the invoice.</p>
+          </li>
+          <li>
+            <strong>Sermz checks the token first</strong>
+            <p>
+              Thin liquidity or a price that disagrees with CoinGecko&apos;s
+              market price blocks the payment before anyone signs.
+            </p>
+          </li>
+          <li>
+            <strong>One signature settles it</strong>
+            <p>The token is swapped to USDC and sent straight to your wallet.</p>
+          </li>
+        </ol>
+      </section>
     </main>
   );
 }
