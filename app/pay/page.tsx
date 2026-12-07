@@ -85,7 +85,11 @@ export default async function PayPage({
           </p>
         </div>
 
-        <PayPanel usdcDue={rate ? usdcDue(ngn, rate) : undefined} />
+        <PayPanel
+          usdcDue={rate ? usdcDue(ngn, rate) : undefined}
+          ngn={ngn}
+          to={to}
+        />
       </div>
     </main>
   );

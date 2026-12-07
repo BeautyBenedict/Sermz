@@ -14,7 +14,15 @@ import { Holdings } from "@/components/Holdings";
 // go through our own server routes so API keys never reach the browser.
 const ADAPTER_ENDPOINT = "https://api.mainnet-beta.solana.com";
 
-export function PayPanel({ usdcDue }: { usdcDue?: number }) {
+export function PayPanel({
+  usdcDue,
+  ngn,
+  to,
+}: {
+  usdcDue?: number;
+  ngn: number;
+  to: string;
+}) {
   // No wallets are hard-coded. The adapter discovers every wallet that
   // implements the Solana Wallet Standard (Phantom, Solflare, Jupiter, and others).
   const wallets = useMemo(() => [], []);
@@ -22,13 +30,21 @@ export function PayPanel({ usdcDue }: { usdcDue?: number }) {
   return (
     <ConnectionProvider endpoint={ADAPTER_ENDPOINT}>
       <WalletProvider wallets={wallets} autoConnect>
-        <PayPanelInner usdcDue={usdcDue} />
+        <PayPanelInner usdcDue={usdcDue} ngn={ngn} to={to} />
       </WalletProvider>
     </ConnectionProvider>
   );
 }
 
-function PayPanelInner({ usdcDue }: { usdcDue?: number }) {
+function PayPanelInner({
+  usdcDue,
+  ngn,
+  to,
+}: {
+  usdcDue?: number;
+  ngn: number;
+  to: string;
+}) {
   const { wallets, wallet, publicKey, connected, connecting, select, connect, disconnect } =
     useWallet();
   const [open, setOpen] = useState(false);
@@ -82,7 +98,7 @@ function PayPanelInner({ usdcDue }: { usdcDue?: number }) {
             Disconnect
           </button>
         </div>
-        <Holdings owner={publicKey.toBase58()} usdcDue={usdcDue} />
+        <Holdings owner={publicKey.toBase58()} to={to} ngn={ngn} usdcDue={usdcDue} />
       </div>
     );
   }

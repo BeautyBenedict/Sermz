@@ -650,3 +650,47 @@ main {
   border-color: var(--signal);
   color: var(--signal);
 }
+
+/* ---------- safety check ---------- */
+
+.check {
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--ground-2);
+  border: 1.5px solid var(--ground-line);
+}
+.check h3 {
+  margin: 0 0 10px;
+  font-size: 1.0625rem;
+}
+.check ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.check-ok { border-color: #3f8f6a; }
+.check-warn { border-color: var(--signal); }
+.check-block { border-color: #d9705f; }
+
+.finding {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 8px;
+  font-size: 0.9375rem;
+}
+.finding-ok > span:first-child { color: #7ee2a8; font-weight: 800; }
+.finding-warn > span:first-child { color: var(--signal); font-weight: 800; }
+.finding-block > span:first-child { color: #ff9d8f; font-weight: 800; }
+
+.check-foot {
+  margin: 12px 0 0;
+  color: var(--muted-ground);
+  font-size: 0.8125rem;
+}
+
+.receipt-paid a {
+  color: var(--ink);
+  font-weight: 600;
+}

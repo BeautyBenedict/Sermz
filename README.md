@@ -14,6 +14,26 @@ Built for the CoinGecko API x Superteam **Long Tail** hackathon (Consumer Apps t
 4. The customer signs once. The swap to USDC and the transfer to the merchant happen in one transaction.
 5. A receipt shows the NGN amount, the rate used and the transaction link.
 
+## Safety policy
+
+The check protects the payer from a bad fill. The merchant is covered separately: the swap output is floored, and the quote route refuses any quote that cannot guarantee the invoice amount in USDC. The thresholds below are our own choices, not CoinGecko or Jupiter rules (see `lib/safety.ts`).
+
+| Check | Warn | Block |
+| --- | --- | --- |
+| Pool liquidity (CoinGecko) | under $100,000 | under max($10,000, 100x the payment), or no data |
+| Swap cost vs CoinGecko price | over 2% apart | over 5% apart (either direction) |
+| Token flags (CoinGecko) | live mint or freeze authority, top 10 holders over 80% | flagged honeypot |
+| Wallet | | under 0.01 SOL left for network fees |
+
+A blocked payment never receives a transaction from the server, so it cannot be signed.
+
+## Known limits
+
+- The payment link is not signed, so its amount can be edited in the URL. The payer sees the amount and the merchant wallet before signing.
+- Jupiter Swap V2 supports exact-in only, so the payer's input includes a 3% allowance and the merchant may receive slightly more than the invoice.
+- Paying with USDC directly is not supported yet.
+- The NGN rate is CoinGecko's market rate, not the official CBN rate.
+
 ## Setup
 
 ```bash
@@ -30,7 +50,7 @@ Required environment variables are listed in `.env.example`. Never commit real k
 
 - NGN conversion: the NGN rate for USDC from the simple price endpoint.
 - Token pricing: onchain token prices by Solana mint address.
-- Safety checks (in progress): pool liquidity, token info and top holders, plus a price-gap guard that compares the swap quote against CoinGecko's onchain price.
+- Safety checks: total pool liquidity (`include_total_reserve_in_usd`), token info (honeypot flag, mint and freeze authority, top-10 holder share), and a price-gap guard that compares the real swap cost against CoinGecko's onchain price.
 
 CoinGecko API data is attributed in the app, following CoinGecko's attribution guide.
 

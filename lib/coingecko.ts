@@ -108,3 +108,61 @@ export async function getSolanaTokenSymbol(
     return undefined;
   }
 }
+
+export type TokenInfo = {
+  symbol?: string;
+  decimals?: number;
+  honeypot: "yes" | "no" | "unknown";
+  /** "no" when revoked, "yes" when a live authority exists, "unknown" when CoinGecko has no data. */
+  mintAuthority: "yes" | "no" | "unknown";
+  freezeAuthority: "yes" | "no" | "unknown";
+  /** Share of supply held by the top 10 holders, in percent. */
+  top10Pct?: number;
+};
+
+function authority(v: unknown): "yes" | "no" | "unknown" {
+  if (v == null) return "unknown";
+  const s = String(v).toLowerCase();
+  if (s === "no" || s === "false") return "no";
+  if (s === "unknown" || s === "") return "unknown";
+  return "yes";
+}
+
+/** Token details and security flags from CoinGecko. Undefined if the lookup fails. */
+export async function getSolanaTokenInfo(
+  mint: string,
+): Promise<TokenInfo | undefined> {
+  try {
+    const data = await cg<{ data?: { attributes?: Record<string, unknown> } }>(
+      `/onchain/networks/solana/tokens/${mint}/info`,
+      {},
+      300,
+    );
+    const a = data.data?.attributes;
+    if (!a) return undefined;
+
+    const hp = a.is_honeypot;
+    const honeypot =
+      hp === true || hp === "true" || hp === "yes"
+        ? "yes"
+        : hp === false || hp === "false" || hp === "no"
+          ? "no"
+          : "unknown";
+
+    const holders = a.holders as
+      | { distribution_percentage?: { top_10?: string } }
+      | undefined;
+    const top10 = Number(holders?.distribution_percentage?.top_10);
+
+    return {
+      symbol: typeof a.symbol === "string" ? a.symbol.slice(0, 12) : undefined,
+      decimals: typeof a.decimals === "number" ? a.decimals : undefined,
+      honeypot,
+      mintAuthority: authority(a.mint_authority),
+      freezeAuthority: authority(a.freeze_authority),
+      top10Pct: Number.isFinite(top10) ? top10 : undefined,
+    };
+  } catch {
+    return undefined;
+  }
+}
