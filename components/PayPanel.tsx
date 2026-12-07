@@ -8,12 +8,13 @@ import {
 } from "@solana/wallet-adapter-react";
 import { WalletReadyState } from "@solana/wallet-adapter-base";
 import { shortAddr } from "@/lib/quote";
+import { Holdings } from "@/components/Holdings";
 
 // The connection is only needed by the adapter itself. Chain reads and swaps
 // go through our own server routes so API keys never reach the browser.
 const ADAPTER_ENDPOINT = "https://api.mainnet-beta.solana.com";
 
-export function PayPanel() {
+export function PayPanel({ usdcDue }: { usdcDue?: number }) {
   // No wallets are hard-coded. The adapter discovers every wallet that
   // implements the Solana Wallet Standard (Phantom, Solflare, Jupiter, and others).
   const wallets = useMemo(() => [], []);
@@ -21,13 +22,13 @@ export function PayPanel() {
   return (
     <ConnectionProvider endpoint={ADAPTER_ENDPOINT}>
       <WalletProvider wallets={wallets} autoConnect>
-        <PayPanelInner />
+        <PayPanelInner usdcDue={usdcDue} />
       </WalletProvider>
     </ConnectionProvider>
   );
 }
 
-function PayPanelInner() {
+function PayPanelInner({ usdcDue }: { usdcDue?: number }) {
   const { wallets, wallet, publicKey, connected, connecting, select, connect, disconnect } =
     useWallet();
   const [open, setOpen] = useState(false);
@@ -81,7 +82,7 @@ function PayPanelInner() {
             Disconnect
           </button>
         </div>
-        <p>Your tokens and the safety check arrive in the next update.</p>
+        <Holdings owner={publicKey.toBase58()} usdcDue={usdcDue} />
       </div>
     );
   }

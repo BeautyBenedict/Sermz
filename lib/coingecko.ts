@@ -44,20 +44,67 @@ export async function getUsdcNgn(): Promise<number> {
   return rate;
 }
 
-/** USD prices for Solana token mint addresses, keyed by mint. */
-export async function getSolanaTokenPricesUsd(
-  mints: string[],
-): Promise<Record<string, number>> {
-  if (mints.length === 0) return {};
-  const data = await cg<{
-    data?: { attributes?: { token_prices?: Record<string, string | null> } };
-  }>(`/onchain/simple/networks/solana/token_price/${mints.join(",")}`);
+export type TokenMarket = {
+  priceUsd: number;
+  /** Total liquidity reserve across the token's pools, in USD. Null if CoinGecko has none. */
+  reserveUsd: number | null;
+};
 
-  const raw = data.data?.attributes?.token_prices ?? {};
-  const out: Record<string, number> = {};
-  for (const [mint, price] of Object.entries(raw)) {
-    const n = price == null ? NaN : Number(price);
-    if (Number.isFinite(n)) out[mint] = n;
+type TokenPriceResponse = {
+  data?: {
+    attributes?: {
+      token_prices?: Record<string, string | null>;
+      total_reserve_in_usd?: Record<string, string | null>;
+    };
+  };
+};
+
+function num(v: string | null | undefined): number | null {
+  if (v == null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * USD price and pool liquidity for Solana mints, keyed by mint.
+ * Mints CoinGecko does not know are omitted. CoinGecko takes up to 100 per call.
+ */
+export async function getSolanaTokenMarket(
+  mints: string[],
+): Promise<Record<string, TokenMarket>> {
+  const unique = [...new Set(mints)];
+  const out: Record<string, TokenMarket> = {};
+
+  for (let i = 0; i < unique.length; i += 100) {
+    const chunk = unique.slice(i, i + 100);
+    const data = await cg<TokenPriceResponse>(
+      `/onchain/simple/networks/solana/token_price/${chunk.join(",")}`,
+      { include_total_reserve_in_usd: "true" },
+    );
+    const prices = data.data?.attributes?.token_prices ?? {};
+    const reserves = data.data?.attributes?.total_reserve_in_usd ?? {};
+    for (const [mint, raw] of Object.entries(prices)) {
+      const priceUsd = num(raw);
+      if (priceUsd == null || priceUsd <= 0) continue;
+      out[mint] = { priceUsd, reserveUsd: num(reserves[mint]) };
+    }
   }
   return out;
+}
+
+/** Symbol for a Solana mint from CoinGecko token info. Undefined if unavailable. */
+export async function getSolanaTokenSymbol(
+  mint: string,
+): Promise<string | undefined> {
+  try {
+    const data = await cg<{ data?: { attributes?: { symbol?: string } } }>(
+      `/onchain/networks/solana/tokens/${mint}/info`,
+      {},
+      3600,
+    );
+    const symbol = data.data?.attributes?.symbol;
+    return typeof symbol === "string" && symbol ? symbol.slice(0, 12) : undefined;
+  } catch {
+    return undefined;
+  }
 }
