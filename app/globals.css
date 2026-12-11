@@ -694,3 +694,9 @@ main {
   color: var(--ink);
   font-weight: 600;
 }
+
+.credit {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RateCalculator } from "@/components/RateCalculator";
 import { getUsdcNgn } from "@/lib/coingecko";
 import { fmtNgn } from "@/lib/quote";
+import { CoinGeckoCredit } from "@/components/Attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -29,9 +30,13 @@ export default async function Home() {
             Create a payment link
           </Link>
           <p className="rate-line">
-            {rate
-              ? `Today's rate: ${fmtNgn(rate)} per USDC, from CoinGecko API.`
-              : "Live rate temporarily unavailable."}
+            {rate ? (
+              <>
+                Today&apos;s rate: {fmtNgn(rate)} per USDC. <CoinGeckoCredit />.
+              </>
+            ) : (
+              "Live rate temporarily unavailable."
+            )}
           </p>
         </div>
 

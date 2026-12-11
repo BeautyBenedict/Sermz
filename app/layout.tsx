@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import Link from "next/link";
 import "./globals.css";
+import { CoinGeckoCredit, GeckoTerminalCredit } from "@/components/Attribution";
 
 export const metadata: Metadata = {
   title: "Sermz",
@@ -31,7 +32,9 @@ export default function RootLayout({
         </header>
         {children}
         <footer className="site-footer">
-          <span>Market data from CoinGecko API.</span>
+          <span>
+            <CoinGeckoCredit />. <GeckoTerminalCredit />.
+          </span>
           <span>Hackathon build in progress.</span>
         </footer>
       </body>

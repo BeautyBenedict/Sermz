@@ -5,6 +5,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import type { Holding } from "@/app/api/holdings/route";
 import { fmtNgn, PAYMENT_ALLOWANCE, SOL_FEE_RESERVE } from "@/lib/quote";
+import { CoinGeckoCredit, GeckoTerminalCredit } from "@/components/Attribution";
 
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
@@ -215,7 +216,7 @@ export function Holdings({
           <a href={`https://solscan.io/tx/${pay.signature}`} target="_blank" rel="noreferrer">
             View the transaction on Solscan
           </a>
-          . Rate from CoinGecko API, not the official CBN rate.
+          . Market rate, not the official CBN rate. <CoinGeckoCredit />.
         </p>
       </div>
     );
@@ -307,7 +308,7 @@ export function Holdings({
           <p className="check-foot">
             You pay about {fmtAmount(q.facts.inputAmount)} {q.facts.symbol ?? ""}. The
             merchant is guaranteed at least {q.facts.guaranteedUsdc.toFixed(2)} USDC.
-            Checked with CoinGecko API data.
+            Checked with market data. <CoinGeckoCredit />. <GeckoTerminalCredit />.
           </p>
         </section>
       )}

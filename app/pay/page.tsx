@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CoinGeckoCredit } from "@/components/Attribution";
 import { PayPanel } from "@/components/PayPanel";
 import { getUsdcNgn } from "@/lib/coingecko";
 import {
@@ -79,9 +80,14 @@ export default async function PayPage({
           </dl>
 
           <p className="receipt-note">
-            {rate
-              ? "Rate refreshes about every 30 seconds. Market rate from CoinGecko API, not the official CBN rate."
-              : "The live rate could not be loaded. Reload to try again."}
+            {rate ? (
+              <>
+                Rate refreshes about every 30 seconds. Market rate, not the official CBN
+                rate. <CoinGeckoCredit />.
+              </>
+            ) : (
+              "The live rate could not be loaded. Reload to try again."
+            )}
           </p>
         </div>
 

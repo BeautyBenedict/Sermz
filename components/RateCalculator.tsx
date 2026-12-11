@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { fmtNgn, fmtUsdc, usdcDue } from "@/lib/quote";
+import { CoinGeckoCredit } from "@/components/Attribution";
 
 export function RateCalculator({ rate }: { rate?: number }) {
   const [raw, setRaw] = useState("25000");
@@ -47,7 +48,7 @@ export function RateCalculator({ rate }: { rate?: number }) {
       </dl>
 
       <p className="receipt-note">
-        Live market rate from CoinGecko API, not the official CBN rate.
+        Live market rate, not the official CBN rate. <CoinGeckoCredit />.
       </p>
     </div>
   );

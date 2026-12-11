@@ -33,6 +33,7 @@ A blocked payment never receives a transaction from the server, so it cannot be 
 - Jupiter Swap V2 supports exact-in only, so the payer's input includes a 3% allowance and the merchant may receive slightly more than the invoice.
 - Paying with USDC directly is not supported yet.
 - The NGN rate is CoinGecko's market rate, not the official CBN rate.
+- On 10 Dec 2026 the Jupiter wallet flagged sermz.vercel.app as a malicious site when connecting and on the approval screen. Solflare showed no warning when connecting. I do not know why it was flagged. The payment itself went through and is on Solscan.
 
 ## Setup
 
@@ -62,7 +63,16 @@ CoinGecko API data is attributed in the app, following CoinGecko's attribution g
 
 ## Screenshots
 
-Coming soon.
+Taken from the demo recording of a real mainnet payment: ₦200 paid in SOL, 0.154731 USDC received by the merchant.
+
+![Home](docs/screenshots/01-home.png)
+![Safety check before signing](docs/screenshots/02-safety-check.png)
+![Payment sent](docs/screenshots/03-payment-sent.png)
+![The swap on Solscan](docs/screenshots/04-solscan-swap.png)
+
+## Attribution
+
+Market data is credited with "Powered by CoinGecko API" and on-chain data with "On-chain data provided by GeckoTerminal", both linked, following CoinGecko's attribution guide.
 
 ## License
 
